@@ -825,7 +825,7 @@ return { ...m, eff, pRank, rRank, delta, grade };
       const mvp = [...enriched].sort((a, b) => b.eff - a.eff)[0];
 
       document.getElementById("memberCountText").textContent =
-총투력 기준 효율 분석
+        `길드원 ${enriched.length}/30명 · 총투력 기준 효율 분석`;
 
       document.getElementById("kpiGrid").innerHTML = `
         <div class="kpi-card">
