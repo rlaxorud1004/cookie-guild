@@ -805,11 +805,7 @@
     // 1등 13.65%, 16등 11.15%, 30등 10.45%를 기준으로 구간별 선형 보간합니다.
     // 1~16등: 등수당 약 0.16667%p 감소 / 16~30등: 등수당 0.05%p 감소.
     function estimateDeckRatioPercent(rank) {
-      const safeRank = Math.min(30, Math.max(1, Number(rank) || 30));
-      if (safeRank <= 16) {
-        return 13.65 - (safeRank - 1) * (2.5 / 15);
-      }
-      return 11.15 - (safeRank - 16) * (0.3 / 14);
+      return 11.15;
     }
 
     function getEnrichedMembers() {
