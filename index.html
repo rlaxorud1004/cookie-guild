@@ -623,7 +623,7 @@
         <span class="guild-badge">쿠키런: 크럼블</span>
         <div>
           <h1>나랑놀자 길드 관리</h1>
-길드원 29/30명 · 총투력 기준 효율 분석
+        `길드원 ${enriched.length}/30명 · 총투력 기준 효율 분석`;
         </div>
       </div>
       <div class="header-actions">
@@ -655,10 +655,10 @@
         </div>
         <div class="filter-pills" id="gradePills">
           <button class="pill active" data-grade="ALL" onclick="setGrade('ALL')">전체</button>
-93x↑
-78.6~92.9x
-67.9~78.5x
-67.9x↓
+          <button class="pill" data-grade="S" onclick="setGrade('S')">S 최상위 (93x↑)</button>
+          <button class="pill" data-grade="A" onclick="setGrade('A')">A 우수 (78.6~92.9x)</button>
+          <button class="pill" data-grade="B" onclick="setGrade('B')">B 보통 (67.9~78.5x)</button>
+          <button class="pill" data-grade="C" onclick="setGrade('C')">C 점검 (67.9x↓)</button>
         </div>
       </div>
 
@@ -669,23 +669,23 @@
     <main id="tab-charts" class="hidden">
       <div class="card">
         <div class="card-title">
-총투력 vs 토벌전 피해량 분포
+          <span>총투력 vs 토벌전 피해량 분포</span>
 점선 = 길드 평균 총투력 효율
         </div>
-가로축은 총투력
+        <div class="card-desc">가로축은 총투력, 세로축은 토벌전 피해량입니다. 점선 위쪽일수록 총투력 대비 토벌 딜 효율이 높은 길드원입니다. (점 터치 시 상세 확인)</div>
         <canvas id="scatterCanvas"></canvas>
         <div id="scatterInfo" style="margin-top:6px;font-size:11px;color:var(--gold);min-height:16px;"></div>
       </div>
 
       <div class="card">
-총투력 대비 효율 TOP 8
-총투력(G) 대비
+        <div class="card-title">총투력 대비 효율 TOP 8</div>
+        <div class="card-desc">총투력(G) 대비 토벌전 피해량(G) 배수 상위권</div>
         <div class="bar-chart-list" id="topEffBars"></div>
       </div>
 
       <div class="card">
         <div class="card-title">참여·세팅 점검 필요 TOP 6</div>
-총투력 대비 토벌전 효율이 낮은 순
+        <div class="card-desc">총투력 대비 토벌전 효율이 낮은 순 (토벌 참여·성장 상태 점검 권장)</div>
         <div class="bar-chart-list" id="lowEffBars"></div>
       </div>
     </main>
@@ -819,7 +819,6 @@ return { ...m, eff, pRank, rRank, delta, grade };
 
     function renderKPIs() {
       const enriched = getEnrichedMembers();
-      const totalPower = enriched.reduce((s, m) => s + m.power, 0);
       const totalPower = enriched.reduce((s, m) => s + m.power, 0);
       const totalRaid = enriched.reduce((s, m) => s + m.raid, 0);
       const avgEff = totalPower > 0 ? totalRaid / totalPower : 0;
