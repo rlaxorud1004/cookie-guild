@@ -989,7 +989,7 @@ return { ...m, eff, pRank, rRank, delta, grade };
 const maxPower = Math.max(...enriched.map(m => m.power), 1) * 1.05;
       const maxR = Math.max(...enriched.map(m => m.raid), 1) * 1.05;
 
-const toX = p => pad.l + (p / maxPower)
+      const toX = p => pad.l + (p / maxPower) * (W - pad.l - pad.r);
       const toY = r => H - pad.b - (r / maxR) * (H - pad.t - pad.b);
 
       ctx.clearRect(0, 0, W, H);
@@ -1009,7 +1009,7 @@ const toX = p => pad.l + (p / maxPower)
       }
 
       for (let i = 0; i <= 4; i++) {
-const xVal = (maxPower / 4)
+        const xVal = (maxPower / 4) * i;
         const x = toX(xVal);
         ctx.fillText(`${xVal.toFixed(1)}G`, x - 10, H - 8);
       }
@@ -1022,7 +1022,7 @@ const xVal = (maxPower / 4)
       ctx.beginPath();
       ctx.moveTo(toX(0), toY(0));
 const endPower = Math.min(maxPower, maxR / avgEff);
-toX(endPower), toY(endPower * avgEff)
+      ctx.lineTo(toX(endPower), toY(endPower * avgEff));
       ctx.stroke();
       ctx.restore();
 
@@ -1155,7 +1155,7 @@ const x = toX(m.power);
       const text = `[나랑놀자 길드 토벌전 효율 브리핑]\n` +
         `• 길드 총투력: ${enriched.reduce((s, m) => s + m.power, 0).toFixed(2)}G\n` +
         `• 토벌전 누적: ${formatRaid(enriched.reduce((s, m) => s + m.raid, 0))}\n` +
-총투력 대비 효율 TOP3
+        `• 총투력 대비 효율 TOP3: ` +
         top3.map((m, i) => `${i + 1}위 ${m.name}(${m.eff.toFixed(1)}배)`).join(", ") +
         `\n모두 수고하셨습니다!`;
       navigator.clipboard?.writeText(text);
@@ -1173,7 +1173,7 @@ m.pRank, m.rRank, m.name, m.tag || m.role, m.power.toFixed(2), m.raid, m.eff.toF
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-나랑놀자_길드_총투력_효율.csv
+      a.download = "나랑놀자_길드_총투력_효율.csv";
       a.click();
       URL.revokeObjectURL(url);
       showToast("CSV 파일이 다운로드되었습니다.");
