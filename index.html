@@ -726,7 +726,7 @@
         <div style="font-size:11px;color:var(--text-muted);display:flex;flex-direction:column;gap:5px;">
           <div>• <strong style="color:#fff">효율 지수(배수)</strong> = 토벌전 누적 피해량(G) ÷ 추정 덱투력(G)</div>
           <div>• <strong style="color:#fff">추정 덱투력</strong> = 총투력(G) × 순위별 추정 비율</div>
-          <div>• <strong style="color:#fff">비율 기준</strong>: 1등 16.30%, 16등 13.45%, 30등 12.34%를 기준으로 구간별 선형 계산</div>
+          <div>• <strong style="color:#fff">비율 기준</strong>: 30명 기준 1등 12.15%, 16등 11.12%, 30등 10.15%를 선형 계산 (등수당 약 0.06897%p 감소)</div>
           <div>• <strong style="color:var(--mint)">S등급 (930x 이상)</strong>: 추정 덱투력 대비 최상위 딜링</div>
           <div>• <strong style="color:var(--sky)">A등급 (786~929x)</strong>: 추정 덱투력 대비 우수한 효율</div>
           <div>• <strong style="color:var(--amber)">B등급 (679~785x)</strong>: 평균권 효율, 토핑·아티팩트 최적화 시 상승 여지</div>
@@ -802,12 +802,11 @@
     }
 
     // 30명 기준 추정 비율 모델:
-    // 1등 16.30%, 16등 13.45%, 30등 12.34%.
-    // 1~16등 구간은 등수당 0.19%p, 16~30등 구간은 선형 보간합니다.
+    // 1등 12.15%, 30등 10.15%를 기준으로 전체 구간을 선형 보간합니다.
+    // 16등은 약 11.12%이며, 등수당 약 0.06897%p 감소합니다.
     function estimateDeckRatioPercent(rank) {
       const safeRank = Math.min(30, Math.max(1, Number(rank) || 30));
-      if (safeRank <= 16) return 16.30 - (safeRank - 1) * 0.19;
-      return 13.45 - (safeRank - 16) * (1.11 / 14);
+      return 12.15 - (safeRank - 1) * (2 / 29);
     }
 
     function getEnrichedMembers() {
