@@ -364,7 +364,7 @@
 
     .row-metrics {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 4px;
       background: rgba(8, 35, 43, 0.55);
       border-radius: 6px;
@@ -623,7 +623,7 @@
         <span class="guild-badge">쿠키런: 크럼블</span>
         <div>
           <h1>나랑놀자 길드 관리</h1>
-          <div class="guild-sub" id="memberCountText">길드원 29/30명 · 투력 대비 효율 분석</div>
+          <div class="guild-sub" id="memberCountText">길드원 29/30명 · 추정 덱투력 기준 효율 분석</div>
         </div>
       </div>
       <div class="header-actions">
@@ -650,15 +650,16 @@
             <option value="eff_asc">효율 낮은순</option>
             <option value="raid_desc">토벌 피해량순</option>
             <option value="power_desc">총투력순</option>
+            <option value="deck_desc">추정 덱투력순</option>
             <option value="delta_desc">순위 상승순</option>
           </select>
         </div>
         <div class="filter-pills" id="gradePills">
           <button class="pill active" data-grade="ALL" onclick="setGrade('ALL')">전체</button>
-          <button class="pill" data-grade="S" onclick="setGrade('S')">S 최상위 (130x↑)</button>
-          <button class="pill" data-grade="A" onclick="setGrade('A')">A 우수 (110~129x)</button>
-          <button class="pill" data-grade="B" onclick="setGrade('B')">B 보통 (95~109x)</button>
-          <button class="pill" data-grade="C" onclick="setGrade('C')">C 점검 (95x↓)</button>
+          <button class="pill" data-grade="S" onclick="setGrade('S')">S 최상위 (930x↑)</button>
+          <button class="pill" data-grade="A" onclick="setGrade('A')">A 우수 (786~929x)</button>
+          <button class="pill" data-grade="B" onclick="setGrade('B')">B 보통 (679~785x)</button>
+          <button class="pill" data-grade="C" onclick="setGrade('C')">C 점검 (679x↓)</button>
         </div>
       </div>
 
@@ -669,23 +670,23 @@
     <main id="tab-charts" class="hidden">
       <div class="card">
         <div class="card-title">
-          <span>총투력 vs 토벌전 피해량 분포</span>
-          <span style="font-size:10px;color:var(--mint)">점선 = 길드 평균 효율</span>
+          <span>추정 덱투력 vs 토벌전 피해량 분포</span>
+          <span style="font-size:10px;color:var(--mint)">점선 = 길드 평균 덱투력 효율</span>
         </div>
-        <div class="card-desc">점선 위쪽일수록 내 투력보다 토벌전 딜을 훨씬 잘 뽑은 길드원입니다. (점 터치 시 상세 확인)</div>
+        <div class="card-desc">가로축은 추정 덱투력, 세로축은 토벌전 피해량입니다. 점선 위쪽일수록 덱투력 대비 토벌 딜이 높은 길드원입니다. (점 터치 시 상세 확인)</div>
         <canvas id="scatterCanvas"></canvas>
         <div id="scatterInfo" style="margin-top:6px;font-size:11px;color:var(--gold);min-height:16px;"></div>
       </div>
 
       <div class="card">
-        <div class="card-title">투력 대비 효율 TOP 8</div>
-        <div class="card-desc">총투력(G) 대비 토벌전 피해량(G) 배수 상위권</div>
+        <div class="card-title">덱투력 대비 효율 TOP 8</div>
+        <div class="card-desc">추정 덱투력(G) 대비 토벌전 피해량(G) 배수 상위권</div>
         <div class="bar-chart-list" id="topEffBars"></div>
       </div>
 
       <div class="card">
         <div class="card-title">참여·세팅 점검 필요 TOP 6</div>
-        <div class="card-desc">투력 대비 토벌전 효율이 낮은 순 (티켓 미소모·덱 점검 권장)</div>
+        <div class="card-desc">추정 덱투력 대비 토벌전 효율이 낮은 순 (티켓 미소모·덱 점검 권장)</div>
         <div class="bar-chart-list" id="lowEffBars"></div>
       </div>
     </main>
@@ -723,11 +724,14 @@
       <div class="card">
         <div class="card-title">효율 산출 기준 & 최신 토벌전 팁</div>
         <div style="font-size:11px;color:var(--text-muted);display:flex;flex-direction:column;gap:5px;">
-          <div>• <strong style="color:#fff">효율 지수(배수)</strong> = 토벌전 누적 피해량(G) ÷ 총투력(G)</div>
-          <div>• <strong style="color:var(--mint)">S등급 (130x 이상)</strong>: 투력 대비 최상위 딜링 (동래파전더덕 168.3x, Seren 159.8x, 페토 148.7x 등)</div>
-          <div>• <strong style="color:var(--sky)">A등급 (110~129x)</strong>: 길드 평균(~115.9x) 수준의 안정적인 참여</div>
-          <div>• <strong style="color:var(--amber)">B등급 (95~109x)</strong>: 무난한 딜량, 토핑·아티팩트 최적화 시 상승 여지</div>
-          <div>• <strong style="color:var(--coral)">C등급 (95x 미만)</strong>: 토벌전 티켓 잔여 여부 및 속성 덱 세팅 점검 권장</div>
+          <div>• <strong style="color:#fff">효율 지수(배수)</strong> = 토벌전 누적 피해량(G) ÷ 추정 덱투력(G)</div>
+          <div>• <strong style="color:#fff">추정 덱투력</strong> = 총투력(G) × 순위별 추정 비율</div>
+          <div>• <strong style="color:#fff">비율 기준</strong>: 1등 16.30%, 16등 13.45%, 30등 12.34%를 기준으로 구간별 선형 계산</div>
+          <div>• <strong style="color:var(--mint)">S등급 (930x 이상)</strong>: 추정 덱투력 대비 최상위 딜링</div>
+          <div>• <strong style="color:var(--sky)">A등급 (786~929x)</strong>: 추정 덱투력 대비 우수한 효율</div>
+          <div>• <strong style="color:var(--amber)">B등급 (679~785x)</strong>: 평균권 효율, 토핑·아티팩트 최적화 시 상승 여지</div>
+          <div>• <strong style="color:var(--coral)">C등급 (679x 미만)</strong>: 토벌전 참여 여부 및 덱 세팅 점검 권장</div>
+          <div style="color:var(--text-muted)">※ 덱투력은 실제 측정값이 아닌 추정치입니다. 길드원 30명 기준 가정이며, 순위·실제 덱 구성에 따라 오차가 날 수 있습니다.</div>
         </div>
       </div>
     </main>
@@ -797,6 +801,15 @@
       return t > 0 ? `${t}T ${g}G` : `${g}G`;
     }
 
+    // 30명 기준 추정 비율 모델:
+    // 1등 16.30%, 16등 13.45%, 30등 12.34%.
+    // 1~16등 구간은 등수당 0.19%p, 16~30등 구간은 선형 보간합니다.
+    function estimateDeckRatioPercent(rank) {
+      const safeRank = Math.min(30, Math.max(1, Number(rank) || 30));
+      if (safeRank <= 16) return 16.30 - (safeRank - 1) * 0.19;
+      return 13.45 - (safeRank - 16) * (1.11 / 14);
+    }
+
     function getEnrichedMembers() {
       const byPower = [...members].sort((a, b) => b.power - a.power);
       const byRaid = [...members].sort((a, b) => b.raid - a.raid);
@@ -804,27 +817,30 @@
       const raidRankMap = new Map(byRaid.map((m, i) => [m.id, i + 1]));
 
       return members.map(m => {
-        const eff = m.power > 0 ? m.raid / m.power : 0;
         const pRank = powerRankMap.get(m.id);
         const rRank = raidRankMap.get(m.id);
+        const deckRatioPercent = estimateDeckRatioPercent(pRank);
+        const deckPower = Math.max(0, m.power) * deckRatioPercent / 100;
+        const eff = deckPower > 0 ? m.raid / deckPower : 0;
         const delta = pRank - rRank;
         let grade = "C";
-        if (eff >= 130) grade = "S";
-        else if (eff >= 110) grade = "A";
-        else if (eff >= 95) grade = "B";
-        return { ...m, eff, pRank, rRank, delta, grade };
+        if (eff >= 930) grade = "S";
+        else if (eff >= 786) grade = "A";
+        else if (eff >= 679) grade = "B";
+        return { ...m, deckRatioPercent, deckPower, eff, pRank, rRank, delta, grade };
       });
     }
 
     function renderKPIs() {
       const enriched = getEnrichedMembers();
       const totalPower = enriched.reduce((s, m) => s + m.power, 0);
+      const totalDeckPower = enriched.reduce((s, m) => s + m.deckPower, 0);
       const totalRaid = enriched.reduce((s, m) => s + m.raid, 0);
-      const avgEff = totalPower > 0 ? totalRaid / totalPower : 0;
+      const avgEff = totalDeckPower > 0 ? totalRaid / totalDeckPower : 0;
       const mvp = [...enriched].sort((a, b) => b.eff - a.eff)[0];
 
       document.getElementById("memberCountText").textContent =
-        `길드원 ${enriched.length}/30명 · 투력 대비 효율 분석`;
+        `길드원 ${enriched.length}/30명 · 추정 덱투력 기준 효율 분석`;
 
       document.getElementById("kpiGrid").innerHTML = `
         <div class="kpi-card">
@@ -833,19 +849,24 @@
           <div class="kpi-sub">1인 평균 ${(totalPower / (enriched.length || 1)).toFixed(1)}G</div>
         </div>
         <div class="kpi-card">
+          <div class="kpi-label">길드 추정 덱투력 합계</div>
+          <div class="kpi-value">${totalDeckPower.toFixed(2)}G</div>
+          <div class="kpi-sub">1인 평균 ${(totalDeckPower / (enriched.length || 1)).toFixed(2)}G</div>
+        </div>
+        <div class="kpi-card">
           <div class="kpi-label">토벌전 누적 피해량</div>
           <div class="kpi-value">${formatRaid(totalRaid)}</div>
           <div class="kpi-sub">총 ${totalRaid.toLocaleString()}G</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">길드 평균 효율</div>
+          <div class="kpi-label">길드 평균 덱투력 효율</div>
           <div class="kpi-value">${avgEff.toFixed(1)}배</div>
-          <div class="kpi-sub">투력 1G당 ${avgEff.toFixed(1)}G 딜</div>
+          <div class="kpi-sub">추정 덱투력 1G당 ${avgEff.toFixed(1)}G 딜</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">투력 대비 효율 MVP</div>
+          <div class="kpi-label">덱투력 효율 MVP</div>
           <div class="kpi-value" style="color:var(--gold)">${mvp ? mvp.name : "-"}</div>
-          <div class="kpi-sub">${mvp ? `${mvp.eff.toFixed(1)}배 (투력${mvp.pRank}→토벌${mvp.rRank}위)` : ""}</div>
+          <div class="kpi-sub">${mvp ? `${mvp.eff.toFixed(1)}배 (총투력 ${mvp.pRank}위)` : ""}</div>
         </div>
       `;
     }
@@ -877,11 +898,12 @@
         if (sortBy === "eff_asc") return a.eff - b.eff;
         if (sortBy === "raid_desc") return b.raid - a.raid;
         if (sortBy === "power_desc") return b.power - a.power;
+        if (sortBy === "deck_desc") return b.deckPower - a.deckPower;
         if (sortBy === "delta_desc") return b.delta - a.delta;
         return 0;
       });
 
-      const maxEff = Math.max(...enriched.map(m => m.eff), 170);
+      const maxEff = Math.max(...enriched.map(m => m.eff), 1);
       const listEl = document.getElementById("memberList");
 
       if (!filtered.length) {
@@ -889,8 +911,8 @@
         return;
       }
 
-      listEl.innerHTML = filtered.map((m, idx) => {
-        const displayRank = idx + 1;
+      listEl.innerHTML = filtered.map(m => {
+        const displayRank = m.pRank;
         const rankClass = displayRank <= 3 ? `rank-${displayRank}` : "";
         const deltaText = m.delta > 0 ? `▲${m.delta}` : m.delta < 0 ? `▼${Math.abs(m.delta)}` : "-";
         const deltaClass = m.delta > 0 ? "delta-up" : m.delta < 0 ? "delta-down" : "delta-same";
@@ -918,11 +940,15 @@
                 <span class="metric-val">${m.power.toFixed(2)}G</span>
               </div>
               <div class="metric-box">
+                <span class="metric-lbl">추정 덱투력 (${m.deckRatioPercent.toFixed(2)}%)</span>
+                <span class="metric-val">${m.deckPower.toFixed(2)}G</span>
+              </div>
+              <div class="metric-box">
                 <span class="metric-lbl">토벌딜 (#${m.rRank})</span>
                 <span class="metric-val">${formatRaid(m.raid)}</span>
               </div>
               <div class="metric-box">
-                <span class="metric-lbl">투력→토벌 순위</span>
+                <span class="metric-lbl">총투력→토벌</span>
                 <span class="metric-val ${deltaClass}">${deltaText} (${m.pRank}→${m.rRank}위)</span>
               </div>
             </div>
@@ -936,19 +962,19 @@
 
     function renderCharts() {
       const enriched = getEnrichedMembers();
-      const totalPower = enriched.reduce((s, m) => s + m.power, 0);
+      const totalDeckPower = enriched.reduce((s, m) => s + m.deckPower, 0);
       const totalRaid = enriched.reduce((s, m) => s + m.raid, 0);
-      const avgEff = totalPower > 0 ? totalRaid / totalPower : 115.85;
+      const avgEff = totalDeckPower > 0 ? totalRaid / totalDeckPower : 0;
 
       // Bar lists
       const sortedDesc = [...enriched].sort((a, b) => b.eff - a.eff);
-      const maxEff = sortedDesc[0]?.eff || 170;
+      const maxEff = sortedDesc[0]?.eff || 1;
 
       document.getElementById("topEffBars").innerHTML = sortedDesc.slice(0, 8).map((m, i) => `
         <div class="bar-item">
           <div class="bar-item-head">
             <span><strong>${i + 1}. ${m.name}</strong> ${m.tag ? `(${m.tag})` : ""}</span>
-            <span style="color:var(--mint);font-weight:700">${m.eff.toFixed(1)}배 (${formatRaid(m.raid)})</span>
+            <span style="color:var(--mint);font-weight:700">${m.eff.toFixed(1)}배 · 덱 ${m.deckPower.toFixed(2)}G (${formatRaid(m.raid)})</span>
           </div>
           <div class="bar-track">
             <div class="bar-fill" style="width:${(m.eff / maxEff) * 100}%;background:var(--mint)"></div>
@@ -960,8 +986,8 @@
       document.getElementById("lowEffBars").innerHTML = sortedAsc.slice(0, 6).map((m, i) => `
         <div class="bar-item">
           <div class="bar-item-head">
-            <span><strong>${i + 1}. ${m.name}</strong> ${m.tag ? `(${m.tag})` : ""} (투력 ${m.power.toFixed(1)}G)</span>
-            <span style="color:var(--coral);font-weight:700">${m.eff.toFixed(1)}배 (${formatRaid(m.raid)})</span>
+            <span><strong>${i + 1}. ${m.name}</strong> ${m.tag ? `(${m.tag})` : ""} (추정 덱투력 ${m.deckPower.toFixed(2)}G)</span>
+            <span style="color:var(--coral);font-weight:700">${m.eff.toFixed(1)}배 · 덱 ${m.deckPower.toFixed(2)}G (${formatRaid(m.raid)})</span>
           </div>
           <div class="bar-track">
             <div class="bar-fill" style="width:${(m.eff / maxEff) * 100}%;background:var(--coral)"></div>
@@ -981,10 +1007,10 @@
       const W = rect.width;
       const H = rect.height;
       const pad = { l: 38, r: 14, t: 14, b: 26 };
-      const maxP = Math.max(...enriched.map(m => m.power), 460) * 1.05;
-      const maxR = Math.max(...enriched.map(m => m.raid), 62000) * 1.05;
+      const maxDeck = Math.max(...enriched.map(m => m.deckPower), 1) * 1.05;
+      const maxR = Math.max(...enriched.map(m => m.raid), 1) * 1.05;
 
-      const toX = p => pad.l + (p / maxP) * (W - pad.l - pad.r);
+      const toX = p => pad.l + (p / maxDeck) * (W - pad.l - pad.r);
       const toY = r => H - pad.b - (r / maxR) * (H - pad.t - pad.b);
 
       ctx.clearRect(0, 0, W, H);
@@ -1004,9 +1030,9 @@
       }
 
       for (let i = 0; i <= 4; i++) {
-        const xVal = (maxP / 4) * i;
+        const xVal = (maxDeck / 4) * i;
         const x = toX(xVal);
-        ctx.fillText(`${Math.round(xVal)}G`, x - 10, H - 8);
+        ctx.fillText(`${xVal.toFixed(1)}G`, x - 10, H - 8);
       }
 
       // Average efficiency trend line
@@ -1024,7 +1050,7 @@
       // Plot dots
       scatterPoints = [];
       enriched.forEach(m => {
-        const x = toX(m.power);
+        const x = toX(m.deckPower);
         const y = toY(m.raid);
         scatterPoints.push({ x, y, m });
         ctx.beginPath();
@@ -1052,7 +1078,7 @@
       });
       if (closest) {
         document.getElementById("scatterInfo").textContent =
-          `선택: ${closest.name} ${closest.tag ? `(${closest.tag})` : ""} · 투력 ${closest.power.toFixed(2)}G / 토벌 ${formatRaid(closest.raid)} (효율 ${closest.eff.toFixed(1)}배)`;
+          `선택: ${closest.name} ${closest.tag ? `(${closest.tag})` : ""} · 추정 덱투력 ${closest.deckPower.toFixed(2)}G (${closest.deckRatioPercent.toFixed(2)}%) / 토벌 ${formatRaid(closest.raid)} (덱투력 효율 ${closest.eff.toFixed(1)}배)`;
       }
     });
 
@@ -1149,8 +1175,9 @@
       const top3 = [...enriched].sort((a, b) => b.eff - a.eff).slice(0, 3);
       const text = `[나랑놀자 길드 토벌전 효율 브리핑]\n` +
         `• 길드 총투력: ${enriched.reduce((s, m) => s + m.power, 0).toFixed(2)}G\n` +
+        `• 길드 추정 덱투력: ${enriched.reduce((s, m) => s + m.deckPower, 0).toFixed(2)}G\n` +
         `• 토벌전 누적: ${formatRaid(enriched.reduce((s, m) => s + m.raid, 0))}\n` +
-        `• 투력 대비 효율 TOP3: ` +
+        `• 추정 덱투력 대비 효율 TOP3: ` +
         top3.map((m, i) => `${i + 1}위 ${m.name}(${m.eff.toFixed(1)}배)`).join(", ") +
         `\n모두 수고하셨습니다!`;
       navigator.clipboard?.writeText(text);
@@ -1159,16 +1186,16 @@
 
     function exportCSV() {
       const enriched = getEnrichedMembers();
-      const header = ["투력순위", "토벌순위", "닉네임", "구분", "총투력(G)", "토벌피해량(G)", "효율배수", "등급"];
+      const header = ["총투력순위", "토벌순위", "닉네임", "구분", "총투력(G)", "추정 덱투력 비율(%)", "추정 덱투력(G)", "토벌피해량(G)", "덱투력 효율배수", "등급"];
       const rows = enriched.map(m => [
-        m.pRank, m.rRank, m.name, m.tag || m.role, m.power.toFixed(2), m.raid, m.eff.toFixed(2), m.grade
+        m.pRank, m.rRank, m.name, m.tag || m.role, m.power.toFixed(2), m.deckRatioPercent.toFixed(2), m.deckPower.toFixed(2), m.raid, m.eff.toFixed(2), m.grade
       ]);
       const csv = "\uFEFF" + [header, ...rows].map(r => r.join(",")).join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "나랑놀자_길드_토벌전_효율.csv";
+      a.download = "나랑놀자_길드_덱투력_효율.csv";
       a.click();
       URL.revokeObjectURL(url);
       showToast("CSV 파일이 다운로드되었습니다.");
