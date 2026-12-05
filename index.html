@@ -1042,8 +1042,8 @@
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(toX(0), toY(0));
-      const endP = Math.min(maxP, maxR / avgEff);
-      ctx.lineTo(toX(endP), toY(endP * avgEff));
+      const endDeck = Math.min(maxDeck, maxR / avgEff);
+      ctx.lineTo(toX(endDeck), toY(endDeck * avgEff));
       ctx.stroke();
       ctx.restore();
 
