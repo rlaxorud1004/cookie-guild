@@ -636,7 +636,7 @@
 
     <nav class="tabs">
       <button class="tab-btn active" data-tab="members" onclick="switchTab('members')">길드원 효율</button>
-      <button class="tab-btn" data-tab="comparison" onclick="switchTab('comparison')">회차 비교</button>
+      <button class="tab-btn" data-tab="comparison" onclick="switchTab('comparison')">길드전 기록</button>
       <button class="tab-btn" data-tab="charts" onclick="switchTab('charts')">효율 차트</button>
       <button class="tab-btn" data-tab="manage" onclick="switchTab('manage')">관리 · 공략</button>
     </nav>
@@ -651,7 +651,7 @@
             <option value="eff_asc">효율 낮은순</option>
             <option value="raid_desc">토벌 피해량순</option>
             <option value="power_desc">총투력순</option>
-            <option value="delta_desc">순위 상승순</option>
+            
           </select>
         </div>
         <div class="filter-pills" id="gradePills">
@@ -669,12 +669,12 @@
     <!-- TAB 2: Round comparison -->
     <main id="tab-comparison" class="hidden">
       <div class="card">
-        <div class="card-title">직전 길드전 대비 변화</div>
-        <div class="card-desc">닉네임이 양쪽에서 유일하게 같으면 닉네임으로 연결하고, 다르거나 중복되면 총투력 순위가 같은 사람으로 연결합니다.</div>
+        <div class="card-title">이번 길드전 기록</div>
+        <div class="card-desc">이번 회차 토벌 피해량과 총투력·추정 덱투력·덱투력 효율을 확인합니다. 이전 회차 대비 상승량은 계산하지 않습니다.</div>
         <div class="kpi-grid" id="comparisonSummary"></div>
       </div>
       <div class="card">
-        <div class="card-title">개인별 토벌 피해량 변화</div>
+        <div class="card-title">길드원별 토벌 피해량 순위</div>
         <div id="comparisonList" class="bar-chart-list"></div>
       </div>
     </main>
@@ -692,13 +692,13 @@
       </div>
 
       <div class="card">
-        <div class="card-title">추정 덱투력 대비 효율 TOP 8</div>
+        <div class="card-title">덱투력 대비 효율 TOP 8</div>
         <div class="card-desc">총투력(G) 대비 토벌전 피해량(G) 배수 상위권</div>
         <div class="bar-chart-list" id="topEffBars"></div>
       </div>
 
       <div class="card">
-        <div class="card-title">참여·세팅 점검 필요 TOP 6</div>
+        <div class="card-title">덱투력 대비 효율 하위 TOP 6</div>
         <div class="card-desc">추정 덱투력 대비 토벌전 효율이 낮은 순 (토벌 참여·성장 상태 점검 권장)</div>
         <div class="bar-chart-list" id="lowEffBars"></div>
       </div>
@@ -737,8 +737,8 @@
       <div class="card">
         <div class="card-title">덱투력 역산 및 효율 산출 기준</div>
         <div style="font-size:11px;color:var(--text-muted);display:flex;flex-direction:column;gap:5px;">
-          <div>• <strong style="color:#fff">추정 덱투력</strong> = 총투력 × 순위별 추정 비율</div>
-          <div>• <strong style="color:#fff">덱투력 효율</strong> = 토벌전 피해량(G) ÷ 추정 덱투력(G)</div>
+          <div>• <strong style="color:#fff">추정 덱투력</strong> = 총투력 × 총투력 순위별 추정 비율</div>
+          <div>• <strong style="color:#fff">덱투력 효율</strong> = 이번 길드전 피해량(G) ÷ 추정 덱투력(G)</div>
           <div>• <strong style="color:var(--gold)">1~16위</strong>: 16.30% → 13.45% (순위당 약 0.190%p 하락)</div>
           <div>• <strong style="color:var(--gold)">16~30위</strong>: 13.45% → 12.34% (순위당 약 0.0793%p 하락)</div>
           <div>• <strong style="color:var(--mint)">S등급 (620x 이상)</strong> · <strong style="color:var(--sky)">A등급 (524~619x)</strong></div>
@@ -884,7 +884,7 @@
       const avgEff = totalDeckPower > 0 ? totalRaid / totalDeckPower : 0;
       const mvp = [...enriched].sort((a, b) => b.eff - a.eff)[0];
       document.getElementById("memberCountText").textContent =
-        `길드원 ${enriched.length}/30명 · 추정 덱투력 효율 분석`;
+        `길드원 ${enriched.length}/30명 · 총투력·덱투력·토벌 효율`;
       document.getElementById("kpiGrid").innerHTML =
         '<div class="kpi-card"><div class="kpi-label">길드 총투력 합계</div><div class="kpi-value">' + totalPower.toFixed(2) + 'G</div><div class="kpi-sub">1인 평균 ' + (totalPower / (enriched.length || 1)).toFixed(1) + 'G</div></div>' +
         '<div class="kpi-card"><div class="kpi-label">토벌전 누적 피해량</div><div class="kpi-value">' + formatRaid(totalRaid) + '</div><div class="kpi-sub">총 ' + totalRaid.toLocaleString() + 'G</div></div>' +
@@ -972,8 +972,8 @@
                 <span class="metric-val">${formatRaid(m.raid)}</span>
               </div>
               <div class="metric-box">
-                <span class="metric-lbl">직전 회차 대비</span>
-                <span class="metric-val ${comparisonClass}">${comparisonText}</span>
+                <span class="metric-lbl">덱투력 효율</span>
+                <span class="metric-val">${m.eff.toFixed(1)}배</span>
               </div>
             </div>
             <div class="eff-bar-wrap">
@@ -990,29 +990,24 @@
     }
 
     function renderComparison() {
-      const matched = getEnrichedMembers().filter(m => m.previous);
-      const oldRaid = matched.reduce((sum, m) => sum + m.previous.raid, 0);
-      const newRaid = matched.reduce((sum, m) => sum + m.raid, 0);
-      const oldPower = matched.reduce((sum, m) => sum + m.previous.power, 0);
-      const newPower = matched.reduce((sum, m) => sum + m.power, 0);
-      const raidDiff = newRaid - oldRaid;
-      const raidPct = oldRaid > 0 ? raidDiff / oldRaid * 100 : 0;
-      const powerDiff = newPower - oldPower;
+      const enriched = getEnrichedMembers();
+      const totalRaid = enriched.reduce((sum, m) => sum + m.raid, 0);
+      const totalDeckPower = enriched.reduce((sum, m) => sum + m.deckPower, 0);
+      const averageEff = totalDeckPower > 0 ? totalRaid / totalDeckPower : 0;
       const summaryRows = [
-        ["비교 가능한 길드원", matched.length + "명", "닉네임이 양쪽 자료에서 유일하게 일치"],
-        ["직전 회차 토벌 합계", formatRaid(oldRaid), "비교 대상 인원만 합산"],
-        ["이번 회차 토벌 합계", formatRaid(newRaid), formatSignedRaid(raidDiff) + " (" + (raidPct > 0 ? "+" : "") + raidPct.toFixed(1) + "%)"],
-        ["총투력 합계 변화", (powerDiff > 0 ? "+" : "") + powerDiff.toFixed(2) + "G", oldPower.toFixed(2) + "G → " + newPower.toFixed(2) + "G"]
+        ["이번 길드전 피해량 합계", formatRaid(totalRaid), "총 " + totalRaid.toLocaleString() + "G"],
+        ["길드 추정 덱투력 합계", totalDeckPower.toFixed(2) + "G", "총투력 순위별 비율로 역산"],
+        ["길드 평균 덱투력 효율", averageEff.toFixed(1) + "배", "피해량 ÷ 추정 덱투력"],
+        ["토벌 참여 인원", enriched.filter(m => m.raid > 0).length + "명", "이번 회차 피해량 입력 기준"]
       ];
       document.getElementById("comparisonSummary").innerHTML = summaryRows.map(row =>
         '<div class="kpi-card"><div class="kpi-label">' + row[0] + '</div><div class="kpi-value">' + row[1] + '</div><div class="kpi-sub">' + row[2] + '</div></div>'
       ).join("");
-      const sorted = matched.slice().sort((a,b) => b.raidDiff - a.raidDiff);
-      document.getElementById("comparisonList").innerHTML = sorted.length ? sorted.map(m => {
-        const color = m.raidDiff > 0 ? "var(--mint)" : m.raidDiff < 0 ? "var(--coral)" : "var(--text-muted)";
-        const sign = m.raidChangePct > 0 ? "+" : "";
-        return '<div class="bar-item"><div class="bar-item-head"><span><strong>' + m.name + '</strong></span><span style="color:' + color + ';font-weight:800">' + formatSignedRaid(m.raidDiff) + " · " + sign + m.raidChangePct.toFixed(1) + '%</span></div><div class="card-desc" style="margin:2px 0 0">이전 닉네임: ' + m.previous.name + " · 매칭: " + m.matchType + " (#" + m.previousRank + "위 → #" + m.pRank + "위)<br>토벌 " + formatRaid(m.previous.raid) + " → " + formatRaid(m.raid) + " · 총투력 " + m.previous.power.toFixed(2) + "G → " + m.power.toFixed(2) + "G (" + (m.powerDiff > 0 ? "+" : "") + m.powerDiff.toFixed(2) + 'G)</div></div>';
-      }).join("") : '<div class="card-desc">비교할 수 있는 기존 기록이 없습니다.</div>';
+      const sorted = enriched.slice().sort((a,b) => b.raid - a.raid);
+      document.getElementById("comparisonList").innerHTML = sorted.map((m, i) => {
+        const maxRaid = sorted[0]?.raid || 1;
+        return '<div class="bar-item"><div class="bar-item-head"><span><strong>' + (i+1) + '. ' + m.name + '</strong> · 총투력 ' + m.power.toFixed(2) + 'G · 덱투력 ' + m.deckPower.toFixed(2) + 'G</span><span style="color:var(--mint);font-weight:800">' + formatRaid(m.raid) + ' · ' + m.eff.toFixed(1) + '배</span></div><div class="bar-track"><div class="bar-fill" style="width:' + (m.raid / maxRaid * 100) + '%;background:var(--mint)"></div></div></div>';
+      }).join("");
     }
     function renderCharts() {
       const enriched = getEnrichedMembers();
