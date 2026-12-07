@@ -830,7 +830,14 @@
         const delta = pRank - rRank;
         const oldMatches = PREVIOUS_ROUND_DATA.filter(p => p.name === m.name);
         const currentMatches = members.filter(p => p.name === m.name);
-        const previous = oldMatches.length === 1 && currentMatches.length === 1 ? oldMatches[0] : null;
+        let previous = null;
+        if (oldMatches.length === 1 && currentMatches.length === 1) {
+          previous = oldMatches[0];
+        } else {
+          const oldTitleMatches = oldMatches.filter(p => p.title === m.title);
+          const currentTitleMatches = currentMatches.filter(p => p.title === m.title);
+          if (oldTitleMatches.length === 1 && currentTitleMatches.length === 1) previous = oldTitleMatches[0];
+        }
         const raidDiff = previous ? m.raid - previous.raid : null;
         const raidChangePct = previous && previous.raid > 0 ? raidDiff / previous.raid * 100 : null;
         const powerDiff = previous ? m.power - previous.power : null;
