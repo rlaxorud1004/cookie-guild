@@ -670,7 +670,7 @@
     <main id="tab-comparison" class="hidden">
       <div class="card">
         <div class="card-title">직전 길드전 대비 변화</div>
-        <div class="card-desc">직전 회차 자료와 닉네임이 양쪽 자료에서 유일하게 일치하는 인원만 비교합니다. 신규·닉네임 변경·중복 닉네임은 자동 연결하지 않습니다.</div>
+        <div class="card-desc">닉네임이 양쪽에서 유일하게 같으면 닉네임으로 연결하고, 다르거나 중복되면 총투력 순위가 같은 사람으로 연결합니다.</div>
         <div class="kpi-grid" id="comparisonSummary"></div>
       </div>
       <div class="card">
@@ -817,8 +817,42 @@
     function getEnrichedMembers() {
       const byPower = [...members].sort((a, b) => b.power - a.power);
       const byRaid = [...members].sort((a, b) => b.raid - a.raid);
+      const previousByPower = [...PREVIOUS_ROUND_DATA].sort((a, b) => b.power - a.power);
       const powerRankMap = new Map(byPower.map((m, i) => [m.id, i + 1]));
       const raidRankMap = new Map(byRaid.map((m, i) => [m.id, i + 1]));
+      const previousRankMap = new Map(previousByPower.map((m, i) => [m.id, i + 1]));
+      const oldNameCounts = new Map();
+      const currentNameCounts = new Map();
+      PREVIOUS_ROUND_DATA.forEach(m => oldNameCounts.set(m.name, (oldNameCounts.get(m.name) || 0) + 1));
+      members.forEach(m => currentNameCounts.set(m.name, (currentNameCounts.get(m.name) || 0) + 1));
+      const memberPreviousMatch = new Map();
+      const memberMatchType = new Map();
+      const usedPreviousIds = new Set();
+
+      // Prefer a unique exact nickname match.
+      members.forEach(m => {
+        if (oldNameCounts.get(m.name) === 1 && currentNameCounts.get(m.name) === 1) {
+          const prior = PREVIOUS_ROUND_DATA.find(p => p.name === m.name);
+          if (prior && !usedPreviousIds.has(prior.id)) {
+            memberPreviousMatch.set(m.id, prior);
+            memberMatchType.set(m.id, "닉네임 일치");
+            usedPreviousIds.add(prior.id);
+          }
+        }
+      });
+
+      // Renamed or duplicated nicknames are matched by the same total-power rank.
+      members.forEach(m => {
+        if (memberPreviousMatch.has(m.id)) return;
+        const rank = powerRankMap.get(m.id);
+        const prior = previousByPower[rank - 1];
+        if (prior && !usedPreviousIds.has(prior.id)) {
+          memberPreviousMatch.set(m.id, prior);
+          memberMatchType.set(m.id, "총투력 순위 일치");
+          usedPreviousIds.add(prior.id);
+        }
+      });
+
       return members.map(m => {
         const pRank = powerRankMap.get(m.id);
         const rRank = raidRankMap.get(m.id);
@@ -828,16 +862,9 @@
         const deckPower = m.power * ratio / 100;
         const eff = deckPower > 0 ? m.raid / deckPower : 0;
         const delta = pRank - rRank;
-        const oldMatches = PREVIOUS_ROUND_DATA.filter(p => p.name === m.name);
-        const currentMatches = members.filter(p => p.name === m.name);
-        let previous = null;
-        if (oldMatches.length === 1 && currentMatches.length === 1) {
-          previous = oldMatches[0];
-        } else {
-          const oldTitleMatches = oldMatches.filter(p => p.title === m.title);
-          const currentTitleMatches = currentMatches.filter(p => p.title === m.title);
-          if (oldTitleMatches.length === 1 && currentTitleMatches.length === 1) previous = oldTitleMatches[0];
-        }
+        const previous = memberPreviousMatch.get(m.id) || null;
+        const matchType = previous ? (memberMatchType.get(m.id) || "총투력 순위 일치") : "";
+        const previousRank = previous ? previousRankMap.get(previous.id) : null;
         const raidDiff = previous ? m.raid - previous.raid : null;
         const raidChangePct = previous && previous.raid > 0 ? raidDiff / previous.raid * 100 : null;
         const powerDiff = previous ? m.power - previous.power : null;
@@ -845,7 +872,7 @@
         if (eff >= 620) grade = "S";
         else if (eff >= 524) grade = "A";
         else if (eff >= 453) grade = "B";
-        return { ...m, ratio, deckPower, eff, pRank, rRank, delta, previous, raidDiff, raidChangePct, powerDiff, grade };
+        return { ...m, ratio, deckPower, eff, pRank, rRank, delta, previous, matchType, previousRank, raidDiff, raidChangePct, powerDiff, grade };
       });
     }
 
@@ -984,7 +1011,7 @@
       document.getElementById("comparisonList").innerHTML = sorted.length ? sorted.map(m => {
         const color = m.raidDiff > 0 ? "var(--mint)" : m.raidDiff < 0 ? "var(--coral)" : "var(--text-muted)";
         const sign = m.raidChangePct > 0 ? "+" : "";
-        return '<div class="bar-item"><div class="bar-item-head"><span><strong>' + m.name + '</strong></span><span style="color:' + color + ';font-weight:800">' + formatSignedRaid(m.raidDiff) + " · " + sign + m.raidChangePct.toFixed(1) + '%</span></div><div class="card-desc" style="margin:2px 0 0">토벌 ' + formatRaid(m.previous.raid) + " → " + formatRaid(m.raid) + " · 총투력 " + m.previous.power.toFixed(2) + "G → " + m.power.toFixed(2) + "G (" + (m.powerDiff > 0 ? "+" : "") + m.powerDiff.toFixed(2) + 'G)</div></div>';
+        return '<div class="bar-item"><div class="bar-item-head"><span><strong>' + m.name + '</strong></span><span style="color:' + color + ';font-weight:800">' + formatSignedRaid(m.raidDiff) + " · " + sign + m.raidChangePct.toFixed(1) + '%</span></div><div class="card-desc" style="margin:2px 0 0">이전 닉네임: ' + m.previous.name + " · 매칭: " + m.matchType + " (#" + m.previousRank + "위 → #" + m.pRank + "위)<br>토벌 " + formatRaid(m.previous.raid) + " → " + formatRaid(m.raid) + " · 총투력 " + m.previous.power.toFixed(2) + "G → " + m.power.toFixed(2) + "G (" + (m.powerDiff > 0 ? "+" : "") + m.powerDiff.toFixed(2) + 'G)</div></div>';
       }).join("") : '<div class="card-desc">비교할 수 있는 기존 기록이 없습니다.</div>';
     }
     function renderCharts() {
