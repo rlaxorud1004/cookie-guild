@@ -153,7 +153,7 @@
     /* Navigation Tabs */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 4px;
       background: var(--surface);
       padding: 4px;
@@ -636,6 +636,7 @@
 
     <nav class="tabs">
       <button class="tab-btn active" data-tab="members" onclick="switchTab('members')">길드원 효율</button>
+      <button class="tab-btn" data-tab="comparison" onclick="switchTab('comparison')">회차 비교</button>
       <button class="tab-btn" data-tab="charts" onclick="switchTab('charts')">효율 차트</button>
       <button class="tab-btn" data-tab="manage" onclick="switchTab('manage')">관리 · 공략</button>
     </nav>
@@ -655,17 +656,30 @@
         </div>
         <div class="filter-pills" id="gradePills">
           <button class="pill active" data-grade="ALL" onclick="setGrade('ALL')">전체</button>
-          <button class="pill" data-grade="S" onclick="setGrade('S')">S 최상위 (93x↑)</button>
-          <button class="pill" data-grade="A" onclick="setGrade('A')">A 우수 (78.6~92.9x)</button>
-          <button class="pill" data-grade="B" onclick="setGrade('B')">B 보통 (67.9~78.5x)</button>
-          <button class="pill" data-grade="C" onclick="setGrade('C')">C 점검 (67.9x↓)</button>
+          <button class="pill" data-grade="S" onclick="setGrade('S')">S 최상위 (620x↑)</button>
+          <button class="pill" data-grade="A" onclick="setGrade('A')">A 우수 (524~619x)</button>
+          <button class="pill" data-grade="B" onclick="setGrade('B')">B 보통 (453~523x)</button>
+          <button class="pill" data-grade="C" onclick="setGrade('C')">C 점검 (453x↓)</button>
         </div>
       </div>
 
       <div class="member-list" id="memberList"></div>
     </main>
 
-    <!-- TAB 2: Charts -->
+    <!-- TAB 2: Round comparison -->
+    <main id="tab-comparison" class="hidden">
+      <div class="card">
+        <div class="card-title">직전 길드전 대비 변화</div>
+        <div class="card-desc">직전 회차 자료와 닉네임이 양쪽 자료에서 유일하게 일치하는 인원만 비교합니다. 신규·닉네임 변경·중복 닉네임은 자동 연결하지 않습니다.</div>
+        <div class="kpi-grid" id="comparisonSummary"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">개인별 토벌 피해량 변화</div>
+        <div id="comparisonList" class="bar-chart-list"></div>
+      </div>
+    </main>
+
+    <!-- TAB 3: Charts -->
     <main id="tab-charts" class="hidden">
       <div class="card">
         <div class="card-title">
@@ -678,14 +692,14 @@
       </div>
 
       <div class="card">
-        <div class="card-title">총투력 대비 효율 TOP 8</div>
+        <div class="card-title">추정 덱투력 대비 효율 TOP 8</div>
         <div class="card-desc">총투력(G) 대비 토벌전 피해량(G) 배수 상위권</div>
         <div class="bar-chart-list" id="topEffBars"></div>
       </div>
 
       <div class="card">
         <div class="card-title">참여·세팅 점검 필요 TOP 6</div>
-        <div class="card-desc">총투력 대비 토벌전 효율이 낮은 순 (토벌 참여·성장 상태 점검 권장)</div>
+        <div class="card-desc">추정 덱투력 대비 토벌전 효율이 낮은 순 (토벌 참여·성장 상태 점검 권장)</div>
         <div class="bar-chart-list" id="lowEffBars"></div>
       </div>
     </main>
@@ -721,14 +735,15 @@
       </div>
 
       <div class="card">
-        <div class="card-title">효율 산출 기준 & 최신 토벌전 팁</div>
+        <div class="card-title">덱투력 역산 및 효율 산출 기준</div>
         <div style="font-size:11px;color:var(--text-muted);display:flex;flex-direction:column;gap:5px;">
-          <div>• <strong style="color:#fff">효율 지수(배수)</strong> = 토벌전 누적 피해량(G) ÷ 총투력(G)</div>
-          <div>• <strong style="color:var(--mint)">S등급 (93x 이상)</strong>: 총투력 대비 최상위 딜링</div>
-          <div>• <strong style="color:var(--sky)">A등급 (78.6~92.9x)</strong>: 총투력 대비 우수한 효율</div>
-          <div>• <strong style="color:var(--amber)">B등급 (67.9~78.5x)</strong>: 평균권 효율, 성장·전투 세팅 최적화 시 상승 여지</div>
-          <div>• <strong style="color:var(--coral)">C등급 (67.9x 미만)</strong>: 토벌 참여 및 성장 상태 점검 권장</div>
-          <div style="color:var(--text-muted)">※ 효율은 길드원 총투력 대비 토벌전 누적 피해량으로 계산합니다.</div>
+          <div>• <strong style="color:#fff">추정 덱투력</strong> = 총투력 × 순위별 추정 비율</div>
+          <div>• <strong style="color:#fff">덱투력 효율</strong> = 토벌전 피해량(G) ÷ 추정 덱투력(G)</div>
+          <div>• <strong style="color:var(--gold)">1~16위</strong>: 16.30% → 13.45% (순위당 약 0.190%p 하락)</div>
+          <div>• <strong style="color:var(--gold)">16~30위</strong>: 13.45% → 12.34% (순위당 약 0.0793%p 하락)</div>
+          <div>• <strong style="color:var(--mint)">S등급 (620x 이상)</strong> · <strong style="color:var(--sky)">A등급 (524~619x)</strong></div>
+          <div>• <strong style="color:var(--amber)">B등급 (453~523x)</strong> · <strong style="color:var(--coral)">C등급 (453x 미만)</strong></div>
+          <div style="color:var(--text-muted)">※ 현재 29명이라 29위 비율은 약 12.42%이고, 30위 12.34%는 보간 구간의 끝점입니다.</div>
         </div>
       </div>
     </main>
@@ -771,8 +786,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const INITIAL_DATA = [{"id": 1, "name": "바삭한장난꾸러기", "tag": "", "title": "바삭함의 차원이 다른", "level": 3612, "power": 444.46, "raid": 59918, "lastSeen": "2분 전", "role": "길드원"}, {"id": 2, "name": "대장내시경", "tag": "", "title": "바삭함의 차원이 다른", "level": 1761, "power": 341.74, "raid": 42449, "lastSeen": "14분 전", "role": "길드원"}, {"id": 3, "name": "게으른좀비", "tag": "", "title": "부스러기", "level": 4564, "power": 323.63, "raid": 34612, "lastSeen": "2시간 전", "role": "길드원"}, {"id": 4, "name": "오븐마스터썬키런", "tag": "", "title": "부스러기", "level": 4796, "power": 315.4, "raid": 41684, "lastSeen": "2시간 전", "role": "길드원"}, {"id": 5, "name": "차무식", "tag": "", "title": "부스러기", "level": 2851, "power": 288.33, "raid": 29427, "lastSeen": "2시간 전", "role": "길드원"}, {"id": 6, "name": "사과쥬스", "tag": "", "title": "최고의 친구", "level": 3416, "power": 280.6, "raid": 39633, "lastSeen": "31분 전", "role": "길드원"}, {"id": 7, "name": "사과인데굴", "tag": "", "title": "다크체리맛 쿠키의 라이벌", "level": 3603, "power": 275.97, "raid": 36084, "lastSeen": "접속 중", "role": "길드원"}, {"id": 8, "name": "힘들다앙", "tag": "", "title": "차원의 이면을 엿본", "level": 4722, "power": 257.24, "raid": 30084, "lastSeen": "38분 전", "role": "길드원"}, {"id": 9, "name": "츠키노우사기", "tag": "", "title": "별의 가능성을 넘어선", "level": 4818, "power": 246.54, "raid": 31879, "lastSeen": "5분 전", "role": "길드원"}, {"id": 10, "name": "장꾸", "tag": "", "title": "도전자", "level": 3215, "power": 244.53, "raid": 27585, "lastSeen": "1시간 전", "role": "길드원"}, {"id": 11, "name": "동래파전더덕", "tag": "", "title": "최고의 친구", "level": 1549, "power": 215.48, "raid": 36269, "lastSeen": "19분 전", "role": "길드원"}, {"id": 12, "name": "땅땅찡어", "tag": "", "title": "최고의 친구", "level": 4567, "power": 213.29, "raid": 23606, "lastSeen": "접속 중", "role": "길드원"}, {"id": 13, "name": "번쩍번쩍아나콘다", "tag": "", "title": "열정적인 도전자", "level": 4737, "power": 194.36, "raid": 15372, "lastSeen": "접속 중", "role": "길드원"}, {"id": 14, "name": "비틱왕나놀", "tag": "", "title": "요거트베리맛 쿠키의 친구", "level": 4805, "power": 194.23, "raid": 16578, "lastSeen": "2시간 전", "role": "길드원"}, {"id": 15, "name": "김쿼카", "tag": "본캐", "title": "부스러기", "level": 5158, "power": 193.17, "raid": 17340, "lastSeen": "접속 중", "role": "길드마스터"}, {"id": 16, "name": "하늘", "tag": "", "title": "차원의 이면을 엿본", "level": 191, "power": 182.92, "raid": 14289, "lastSeen": "6시간 전", "role": "길드원"}, {"id": 17, "name": "페토", "tag": "", "title": "쿠키의 비밀을 알게 된", "level": 1580, "power": 160.96, "raid": 23941, "lastSeen": "23분 전", "role": "길드원"}, {"id": 18, "name": "김쿼카", "tag": "부캐", "title": "부스러기", "level": 1398, "power": 156.95, "raid": 16295, "lastSeen": "14분 전", "role": "길드원"}, {"id": 19, "name": "물결", "tag": "", "title": "부스러기", "level": 4753, "power": 155.37, "raid": 13289, "lastSeen": "6시간 전", "role": "길드원"}, {"id": 20, "name": "말걸지마", "tag": "", "title": "설탕노움도 놀랄 연구를 해낸", "level": 2103, "power": 153.8, "raid": 10365, "lastSeen": "접속 중", "role": "길드원"}, {"id": 21, "name": "멈무", "tag": "", "title": "쓰다듬을 손이 부족한", "level": 4801, "power": 149.66, "raid": 21902, "lastSeen": "1시간 전", "role": "길드원"}, {"id": 22, "name": "또또네", "tag": "", "title": "쿠키의 비밀을 알게 된", "level": 1169, "power": 145.77, "raid": 15826, "lastSeen": "1시간 전", "role": "길드원"}, {"id": 23, "name": "바다", "tag": "차원", "title": "차원의 이면을 엿본", "level": 2878, "power": 135.92, "raid": 15181, "lastSeen": "6시간 전", "role": "길드원"}, {"id": 24, "name": "Seren", "tag": "", "title": "쿠키의 비밀을 알게 된", "level": 808, "power": 127.29, "raid": 20344, "lastSeen": "접속 중", "role": "길드원"}, {"id": 25, "name": "든든한한라봉", "tag": "", "title": "부스러기", "level": 245, "power": 123.39, "raid": 13712, "lastSeen": "3시간 전", "role": "길드원"}, {"id": 26, "name": "삼식", "tag": "", "title": "차원의 이면을 엿본", "level": 351, "power": 119.26, "raid": 14758, "lastSeen": "접속 중", "role": "길드원"}, {"id": 27, "name": "삐삐", "tag": "", "title": "부스러기", "level": 4235, "power": 108.07, "raid": 6472, "lastSeen": "12시간 전", "role": "길드원"}, {"id": 28, "name": "바다", "tag": "서커스", "title": "서커스의 라이징 스타", "level": 174, "power": 93.17, "raid": 10888, "lastSeen": "1시간 전", "role": "길드원"}, {"id": 29, "name": "미도리", "tag": "", "title": "황금빛 광채를 넘어선", "level": 5052, "power": 58.88, "raid": 3762, "lastSeen": "7시간 전", "role": "길드원"}];
-    const STORAGE_KEY = "narangnolja_guild_v2";
+    const PREVIOUS_ROUND_DATA = [{"id":1,"name":"바삭한장난꾸러기","tag":"","title":"바삭함의 차원이 다른","level":3612,"power":444.46,"raid":59918,"lastSeen":"2분 전","role":"길드원"},{"id":2,"name":"대장내시경","tag":"","title":"바삭함의 차원이 다른","level":1761,"power":341.74,"raid":42449,"lastSeen":"14분 전","role":"길드원"},{"id":3,"name":"게으른좀비","tag":"","title":"부스러기","level":4564,"power":323.63,"raid":34612,"lastSeen":"2시간 전","role":"길드원"},{"id":4,"name":"오븐마스터썬키런","tag":"","title":"부스러기","level":4796,"power":315.4,"raid":41684,"lastSeen":"2시간 전","role":"길드원"},{"id":5,"name":"차무식","tag":"","title":"부스러기","level":2851,"power":288.33,"raid":29427,"lastSeen":"2시간 전","role":"길드원"},{"id":6,"name":"사과쥬스","tag":"","title":"최고의 친구","level":3416,"power":280.6,"raid":39633,"lastSeen":"31분 전","role":"길드원"},{"id":7,"name":"사과인데굴","tag":"","title":"다크체리맛 쿠키의 라이벌","level":3603,"power":275.97,"raid":36084,"lastSeen":"접속 중","role":"길드원"},{"id":8,"name":"힘들다앙","tag":"","title":"차원의 이면을 엿본","level":4722,"power":257.24,"raid":30084,"lastSeen":"38분 전","role":"길드원"},{"id":9,"name":"츠키노우사기","tag":"","title":"별의 가능성을 넘어선","level":4818,"power":246.54,"raid":31879,"lastSeen":"5분 전","role":"길드원"},{"id":10,"name":"장꾸","tag":"","title":"도전자","level":3215,"power":244.53,"raid":27585,"lastSeen":"1시간 전","role":"길드원"},{"id":11,"name":"동래파전더덕","tag":"","title":"최고의 친구","level":1549,"power":215.48,"raid":36269,"lastSeen":"19분 전","role":"길드원"},{"id":12,"name":"땅땅찡어","tag":"","title":"최고의 친구","level":4567,"power":213.29,"raid":23606,"lastSeen":"접속 중","role":"길드원"},{"id":13,"name":"번쩍번쩍아나콘다","tag":"","title":"열정적인 도전자","level":4737,"power":194.36,"raid":15372,"lastSeen":"접속 중","role":"길드원"},{"id":14,"name":"비틱왕나놀","tag":"","title":"요거트베리맛 쿠키의 친구","level":4805,"power":194.23,"raid":16578,"lastSeen":"2시간 전","role":"길드원"},{"id":15,"name":"김쿼카","tag":"본캐","title":"부스러기","level":5158,"power":193.17,"raid":17340,"lastSeen":"접속 중","role":"길드마스터"},{"id":16,"name":"하늘","tag":"","title":"차원의 이면을 엿본","level":191,"power":182.92,"raid":14289,"lastSeen":"6시간 전","role":"길드원"},{"id":17,"name":"페토","tag":"","title":"쿠키의 비밀을 알게 된","level":1580,"power":160.96,"raid":23941,"lastSeen":"23분 전","role":"길드원"},{"id":18,"name":"김쿼카","tag":"부캐","title":"부스러기","level":1398,"power":156.95,"raid":16295,"lastSeen":"14분 전","role":"길드원"},{"id":19,"name":"물결","tag":"","title":"부스러기","level":4753,"power":155.37,"raid":13289,"lastSeen":"6시간 전","role":"길드원"},{"id":20,"name":"말걸지마","tag":"","title":"설탕노움도 놀랄 연구를 해낸","level":2103,"power":153.8,"raid":10365,"lastSeen":"접속 중","role":"길드원"},{"id":21,"name":"멈무","tag":"","title":"쓰다듬을 손이 부족한","level":4801,"power":149.66,"raid":21902,"lastSeen":"1시간 전","role":"길드원"},{"id":22,"name":"또또네","tag":"","title":"쿠키의 비밀을 알게 된","level":1169,"power":145.77,"raid":15826,"lastSeen":"1시간 전","role":"길드원"},{"id":23,"name":"바다","tag":"차원","title":"차원의 이면을 엿본","level":2878,"power":135.92,"raid":15181,"lastSeen":"6시간 전","role":"길드원"},{"id":24,"name":"Seren","tag":"","title":"쿠키의 비밀을 알게 된","level":808,"power":127.29,"raid":20344,"lastSeen":"접속 중","role":"길드원"},{"id":25,"name":"든든한한라봉","tag":"","title":"부스러기","level":245,"power":123.39,"raid":13712,"lastSeen":"3시간 전","role":"길드원"},{"id":26,"name":"삼식","tag":"","title":"차원의 이면을 엿본","level":351,"power":119.26,"raid":14758,"lastSeen":"접속 중","role":"길드원"},{"id":27,"name":"삐삐","tag":"","title":"부스러기","level":4235,"power":108.07,"raid":6472,"lastSeen":"12시간 전","role":"길드원"},{"id":28,"name":"바다","tag":"서커스","title":"서커스의 라이징 스타","level":174,"power":93.17,"raid":10888,"lastSeen":"1시간 전","role":"길드원"},{"id":29,"name":"미도리","tag":"","title":"황금빛 광채를 넘어선","level":5052,"power":58.88,"raid":3762,"lastSeen":"7시간 전","role":"길드원"}];
+    const INITIAL_DATA = [{"id":1,"name":"바삭한장난꾸러기","title":"바삭함의 차원이 다른","level":3842,"power":622.84,"raid":100211,"tag":"","lastSeen":"-","role":"길드원"},{"id":2,"name":"사과쥬스","title":"최고의 친구","level":3644,"power":436.83,"raid":70419,"tag":"","lastSeen":"-","role":"길드원"},{"id":3,"name":"친환경장난꾸러기","title":"부스러기","level":5032,"power":430.5,"raid":64439,"tag":"","lastSeen":"-","role":"길드원"},{"id":4,"name":"스트롱빈","title":"부스러기","level":4796,"power":428.62,"raid":58690,"tag":"","lastSeen":"-","role":"길드원"},{"id":5,"name":"대장내시경","title":"바삭함의 차원이 다른","level":1986,"power":396.17,"raid":63854,"tag":"","lastSeen":"-","role":"길드원"},{"id":6,"name":"스트롱골","title":"다크체리맛 쿠키의 라이벌","level":3859,"power":388.16,"raid":50283,"tag":"","lastSeen":"-","role":"길드원"},{"id":7,"name":"힘들다앙","title":"차원의 이면을 엿본","level":4948,"power":330.48,"raid":45781,"tag":"","lastSeen":"-","role":"길드원"},{"id":8,"name":"차무식","title":"부스러기","level":3079,"power":313.05,"raid":44850,"tag":"","lastSeen":"-","role":"길드원"},{"id":9,"name":"달토끼","title":"별의 가능성을 넘어선","level":5011,"power":298.11,"raid":49781,"tag":"","lastSeen":"-","role":"길드원"},{"id":10,"name":"깜자","title":"도전자","level":3439,"power":282.56,"raid":40044,"tag":"","lastSeen":"-","role":"길드원"},{"id":11,"name":"땅","title":"최고의 전우","level":1765,"power":269.27,"raid":51884,"tag":"","lastSeen":"-","role":"길드원"},{"id":12,"name":"니암스트롱","title":"요거트베리맛 쿠키의 친구","level":5038,"power":233.64,"raid":30652,"tag":"","lastSeen":"-","role":"길드원"},{"id":13,"name":"번쩍번쩍아나콘다","title":"견습 용병","level":4881,"power":227.84,"raid":23242,"tag":"","lastSeen":"-","role":"길드원"},{"id":14,"name":"땅땅찡어","title":"최고의 전우","level":4789,"power":224.32,"raid":27191,"tag":"","lastSeen":"-","role":"길드원"},{"id":15,"name":"정상화는신데브","title":"깨지지 않는 별","level":151,"power":224.28,"raid":27230,"tag":"","lastSeen":"-","role":"길드원"},{"id":16,"name":"스트롱놀","title":"차원의 이면을 엿본","level":5376,"power":209.98,"raid":27710,"tag":"","lastSeen":"-","role":"길드원"},{"id":17,"name":"페토","title":"쿠키의 비밀을 알게 된","level":1802,"power":197.15,"raid":32494,"tag":"","lastSeen":"-","role":"길드원"},{"id":18,"name":"Seren","title":"쿠키의 비밀을 알게 된","level":992,"power":184.51,"raid":25932,"tag":"","lastSeen":"-","role":"길드원"},{"id":19,"name":"또또네","title":"쿠키의 비밀을 알게 된","level":1405,"power":180.14,"raid":20761,"tag":"","lastSeen":"-","role":"길드원"},{"id":20,"name":"멈무","title":"쓰다듬을 손이 부족한","level":5049,"power":177.83,"raid":30646,"tag":"","lastSeen":"-","role":"길드원"},{"id":21,"name":"김쿼카","title":"부스러기","level":1630,"power":173.69,"raid":24356,"tag":"","lastSeen":"-","role":"길드원"},{"id":22,"name":"말걸지마","title":"설탕노움도 놀랄 연구를 해낸","level":2341,"power":159.8,"raid":10104,"tag":"","lastSeen":"-","role":"길드원"},{"id":23,"name":"든든한한라봉","title":"부스러기","level":481,"power":150.34,"raid":16124,"tag":"","lastSeen":"-","role":"길드원"},{"id":24,"name":"물결","title":"부스러기","level":4981,"power":150,"raid":18113,"tag":"","lastSeen":"-","role":"길드원"},{"id":25,"name":"바다","title":"차원의 이면을 엿본","level":3020,"power":149.18,"raid":13352,"tag":"차원","lastSeen":"-","role":"길드원"},{"id":26,"name":"삼식","title":"요거트베리맛 쿠키의 친구","level":589,"power":138.98,"raid":20227,"tag":"","lastSeen":"-","role":"길드원"},{"id":27,"name":"바다","title":"추상화의 생존자","level":350,"power":120.26,"raid":12264,"tag":"추상화","lastSeen":"-","role":"길드원"},{"id":28,"name":"삐삐","title":"부스러기","level":4293,"power":111.13,"raid":7734,"tag":"","lastSeen":"-","role":"길드원"},{"id":29,"name":"미도리","title":"황금빛 광채를 넘어선","level":null,"power":68.34,"raid":6550,"tag":"","lastSeen":"-","role":"길드원"}];
+    const STORAGE_KEY = "narangnolja_guild_round2"; = "narangnolja_guild_v2";
     let members = [];
     let currentGrade = "ALL";
     let scatterPoints = [];
@@ -803,17 +819,26 @@
       const byRaid = [...members].sort((a, b) => b.raid - a.raid);
       const powerRankMap = new Map(byPower.map((m, i) => [m.id, i + 1]));
       const raidRankMap = new Map(byRaid.map((m, i) => [m.id, i + 1]));
-
       return members.map(m => {
         const pRank = powerRankMap.get(m.id);
         const rRank = raidRankMap.get(m.id);
-        const eff = m.power > 0 ? m.raid / m.power : 0;
+        const ratio = pRank <= 16
+          ? 16.30 + (13.45 - 16.30) * (pRank - 1) / 15
+          : 13.45 + (12.34 - 13.45) * (pRank - 16) / 14;
+        const deckPower = m.power * ratio / 100;
+        const eff = deckPower > 0 ? m.raid / deckPower : 0;
         const delta = pRank - rRank;
+        const oldMatches = PREVIOUS_ROUND_DATA.filter(p => p.name === m.name);
+        const currentMatches = members.filter(p => p.name === m.name);
+        const previous = oldMatches.length === 1 && currentMatches.length === 1 ? oldMatches[0] : null;
+        const raidDiff = previous ? m.raid - previous.raid : null;
+        const raidChangePct = previous && previous.raid > 0 ? raidDiff / previous.raid * 100 : null;
+        const powerDiff = previous ? m.power - previous.power : null;
         let grade = "C";
-if (eff >= 93) grade = "S";
-else if (eff >= 78.6) grade = "A";
-else if (eff >= 67.9) grade = "B";
-return { ...m, eff, pRank, rRank, delta, grade };
+        if (eff >= 620) grade = "S";
+        else if (eff >= 524) grade = "A";
+        else if (eff >= 453) grade = "B";
+        return { ...m, ratio, deckPower, eff, pRank, rRank, delta, previous, raidDiff, raidChangePct, powerDiff, grade };
       });
     }
 
@@ -821,34 +846,16 @@ return { ...m, eff, pRank, rRank, delta, grade };
       const enriched = getEnrichedMembers();
       const totalPower = enriched.reduce((s, m) => s + m.power, 0);
       const totalRaid = enriched.reduce((s, m) => s + m.raid, 0);
-      const avgEff = totalPower > 0 ? totalRaid / totalPower : 0;
+      const totalDeckPower = enriched.reduce((s, m) => s + m.deckPower, 0);
+      const avgEff = totalDeckPower > 0 ? totalRaid / totalDeckPower : 0;
       const mvp = [...enriched].sort((a, b) => b.eff - a.eff)[0];
-
       document.getElementById("memberCountText").textContent =
-        `길드원 ${enriched.length}/30명 · 총투력 기준 효율 분석`;
-
-      document.getElementById("kpiGrid").innerHTML = `
-        <div class="kpi-card">
-          <div class="kpi-label">길드 총투력 합계</div>
-          <div class="kpi-value">${totalPower.toFixed(2)}G</div>
-          <div class="kpi-sub">1인 평균 ${(totalPower / (enriched.length || 1)).toFixed(1)}G</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">토벌전 누적 피해량</div>
-          <div class="kpi-value">${formatRaid(totalRaid)}</div>
-          <div class="kpi-sub">총 ${totalRaid.toLocaleString()}G</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">길드 평균 총투력 효율</div>
-          <div class="kpi-value">${avgEff.toFixed(1)}배</div>
-          <div class="kpi-sub">총투력 1G당 ${avgEff.toFixed(1)}G 딜</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">총투력 효율 MVP</div>
-          <div class="kpi-value" style="color:var(--gold)">${mvp ? mvp.name : "-"}</div>
-          <div class="kpi-sub">${mvp ? `${mvp.eff.toFixed(1)}배 (총투력 ${mvp.pRank}위)` : ""}</div>
-        </div>
-      `;
+        `길드원 ${enriched.length}/30명 · 추정 덱투력 효율 분석`;
+      document.getElementById("kpiGrid").innerHTML =
+        '<div class="kpi-card"><div class="kpi-label">길드 총투력 합계</div><div class="kpi-value">' + totalPower.toFixed(2) + 'G</div><div class="kpi-sub">1인 평균 ' + (totalPower / (enriched.length || 1)).toFixed(1) + 'G</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">토벌전 누적 피해량</div><div class="kpi-value">' + formatRaid(totalRaid) + '</div><div class="kpi-sub">총 ' + totalRaid.toLocaleString() + 'G</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">추정 덱투력 합계</div><div class="kpi-value">' + totalDeckPower.toFixed(2) + 'G</div><div class="kpi-sub">총투력 기준 역산값</div></div>' +
+        '<div class="kpi-card"><div class="kpi-label">평균 덱투력 효율</div><div class="kpi-value">' + avgEff.toFixed(1) + '배</div><div class="kpi-sub">MVP: ' + (mvp ? mvp.name + ' · ' + mvp.eff.toFixed(1) + '배' : '—') + '</div></div>';
     }
 
     function setGrade(grade) {
@@ -895,6 +902,10 @@ return { ...m, eff, pRank, rRank, delta, grade };
         const rankClass = displayRank <= 3 ? `rank-${displayRank}` : "";
         const deltaText = m.delta > 0 ? `▲${m.delta}` : m.delta < 0 ? `▼${Math.abs(m.delta)}` : "-";
         const deltaClass = m.delta > 0 ? "delta-up" : m.delta < 0 ? "delta-down" : "delta-same";
+        const comparisonClass = !m.previous ? "delta-same" : m.raidDiff > 0 ? "delta-up" : m.raidDiff < 0 ? "delta-down" : "delta-same";
+        const comparisonText = m.previous
+          ? `${m.raidDiff > 0 ? "+" : m.raidDiff < 0 ? "−" : ""}${formatRaid(Math.abs(m.raidDiff))} · ${m.raidChangePct > 0 ? "+" : ""}${m.raidChangePct.toFixed(1)}%`
+          : "비교 자료 없음";
         const pct = Math.min(100, Math.round((m.eff / maxEff) * 100));
         const barColor = m.grade === "S" ? "var(--mint)" : m.grade === "A" ? "var(--sky)" : m.grade === "B" ? "var(--amber)" : "var(--coral)";
         const tagHtml = m.role === "길드마스터"
@@ -908,7 +919,7 @@ return { ...m, eff, pRank, rRank, delta, grade };
                 <div class="rank-badge ${rankClass}">${displayRank}</div>
                 <div class="member-name-wrap">
                   <div class="member-name">${m.name} ${tagHtml}</div>
-                  <div class="member-meta">${m.title || "길드원"} · Lv.${m.level}</div>
+                  <div class="member-meta">${m.title || "길드원"}${m.level ? ` · Lv.${m.level}` : ""}</div>
                 </div>
               </div>
               <div class="grade-badge grade-${m.grade}">${m.grade} · ${m.eff.toFixed(1)}x</div>
@@ -919,17 +930,18 @@ return { ...m, eff, pRank, rRank, delta, grade };
                 <span class="metric-val">${m.power.toFixed(2)}G</span>
               </div>
               <div class="metric-box">
-                <span class="metric-lbl">토벌 피해량</span>
+                <span class="metric-lbl">추정 덱투력 (${m.ratio.toFixed(2)}%)</span>
+                <span class="metric-val">${m.deckPower.toFixed(2)}G</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-lbl">토벌 피해량 (#${m.rRank})</span>
                 <span class="metric-val">${formatRaid(m.raid)}</span>
               </div>
               <div class="metric-box">
-                <span class="metric-lbl">토벌 순위 (#${m.rRank})</span>
-                <span class="metric-val">${m.rRank}위</span>
+                <span class="metric-lbl">직전 회차 대비</span>
+                <span class="metric-val ${comparisonClass}">${comparisonText}</span>
               </div>
-              <div class="metric-box">
-                <span class="metric-lbl">총투력→토벌</span>
-                <span class="metric-val ${deltaClass}">${deltaText} (${m.pRank}→${m.rRank}위)</span>
-              </div>
+            </div>
             </div>
             <div class="eff-bar-wrap">
               <div class="eff-bar-fill" style="width:${pct}%;background:${barColor}"></div>
@@ -939,6 +951,36 @@ return { ...m, eff, pRank, rRank, delta, grade };
       }).join("");
     }
 
+    function formatSignedRaid(value) {
+      const prefix = value > 0 ? "+" : value < 0 ? "−" : "";
+      return prefix + formatRaid(Math.abs(value));
+    }
+
+    function renderComparison() {
+      const matched = getEnrichedMembers().filter(m => m.previous);
+      const oldRaid = matched.reduce((sum, m) => sum + m.previous.raid, 0);
+      const newRaid = matched.reduce((sum, m) => sum + m.raid, 0);
+      const oldPower = matched.reduce((sum, m) => sum + m.previous.power, 0);
+      const newPower = matched.reduce((sum, m) => sum + m.power, 0);
+      const raidDiff = newRaid - oldRaid;
+      const raidPct = oldRaid > 0 ? raidDiff / oldRaid * 100 : 0;
+      const powerDiff = newPower - oldPower;
+      const summaryRows = [
+        ["비교 가능한 길드원", matched.length + "명", "닉네임이 양쪽 자료에서 유일하게 일치"],
+        ["직전 회차 토벌 합계", formatRaid(oldRaid), "비교 대상 인원만 합산"],
+        ["이번 회차 토벌 합계", formatRaid(newRaid), formatSignedRaid(raidDiff) + " (" + (raidPct > 0 ? "+" : "") + raidPct.toFixed(1) + "%)"],
+        ["총투력 합계 변화", (powerDiff > 0 ? "+" : "") + powerDiff.toFixed(2) + "G", oldPower.toFixed(2) + "G → " + newPower.toFixed(2) + "G"]
+      ];
+      document.getElementById("comparisonSummary").innerHTML = summaryRows.map(row =>
+        '<div class="kpi-card"><div class="kpi-label">' + row[0] + '</div><div class="kpi-value">' + row[1] + '</div><div class="kpi-sub">' + row[2] + '</div></div>'
+      ).join("");
+      const sorted = matched.slice().sort((a,b) => b.raidDiff - a.raidDiff);
+      document.getElementById("comparisonList").innerHTML = sorted.length ? sorted.map(m => {
+        const color = m.raidDiff > 0 ? "var(--mint)" : m.raidDiff < 0 ? "var(--coral)" : "var(--text-muted)";
+        const sign = m.raidChangePct > 0 ? "+" : "";
+        return '<div class="bar-item"><div class="bar-item-head"><span><strong>' + m.name + '</strong></span><span style="color:' + color + ';font-weight:800">' + formatSignedRaid(m.raidDiff) + " · " + sign + m.raidChangePct.toFixed(1) + '%</span></div><div class="card-desc" style="margin:2px 0 0">토벌 ' + formatRaid(m.previous.raid) + " → " + formatRaid(m.raid) + " · 총투력 " + m.previous.power.toFixed(2) + "G → " + m.power.toFixed(2) + "G (" + (m.powerDiff > 0 ? "+" : "") + m.powerDiff.toFixed(2) + 'G)</div></div>';
+      }).join("") : '<div class="card-desc">비교할 수 있는 기존 기록이 없습니다.</div>';
+    }
     function renderCharts() {
       const enriched = getEnrichedMembers();
       const totalPower = enriched.reduce((s, m) => s + m.power, 0);
@@ -953,7 +995,7 @@ return { ...m, eff, pRank, rRank, delta, grade };
         <div class="bar-item">
           <div class="bar-item-head">
             <span><strong>${i + 1}. ${m.name}</strong> ${m.tag ? `(${m.tag})` : ""}</span>
-            <span style="color:var(--mint);font-weight:700">${m.eff.toFixed(1)}배 · 총투 ${m.power.toFixed(2)}G (${formatRaid(m.raid)})</span>
+            <span style="color:var(--mint);font-weight:700">${m.eff.toFixed(1)}배 · 덱투 ${m.deckPower.toFixed(2)}G (${formatRaid(m.raid)})</span>
           </div>
           <div class="bar-track">
             <div class="bar-fill" style="width:${(m.eff / maxEff) * 100}%;background:var(--mint)"></div>
@@ -965,8 +1007,8 @@ return { ...m, eff, pRank, rRank, delta, grade };
       document.getElementById("lowEffBars").innerHTML = sortedAsc.slice(0, 6).map((m, i) => `
         <div class="bar-item">
           <div class="bar-item-head">
-            <span><strong>${i + 1}. ${m.name}</strong> ${m.tag ? `(${m.tag})` : ""} (총투력 ${m.power.toFixed(2)}G)</span>
-            <span style="color:var(--coral);font-weight:700">${m.eff.toFixed(1)}배 · 총투 ${m.power.toFixed(2)}G (${formatRaid(m.raid)})</span>
+            <span><strong>${i + 1}. ${m.name}</strong> ${m.tag ? `(${m.tag})` : ""} (추정 덱투력 ${m.deckPower.toFixed(2)}G)</span>
+            <span style="color:var(--coral);font-weight:700">${m.eff.toFixed(1)}배 · 덱투 ${m.deckPower.toFixed(2)}G (${formatRaid(m.raid)})</span>
           </div>
           <div class="bar-track">
             <div class="bar-fill" style="width:${(m.eff / maxEff) * 100}%;background:var(--coral)"></div>
@@ -1057,7 +1099,7 @@ const x = toX(m.power);
       });
       if (closest) {
         document.getElementById("scatterInfo").textContent =
-          `선택: ${closest.name} ${closest.tag ? `(${closest.tag})` : ""} · 총투력 ${closest.power.toFixed(2)}G / 토벌 ${formatRaid(closest.raid)} (총투력 효율 ${closest.eff.toFixed(1)}배)`;
+          `선택: ${closest.name} ${closest.tag ? `(${closest.tag})` : ""} · 총투력 ${closest.power.toFixed(2)}G / 추정 덱투력 ${closest.deckPower.toFixed(2)}G / 토벌 ${formatRaid(closest.raid)} (덱투력 효율 ${closest.eff.toFixed(1)}배)`;
       }
     });
 
@@ -1065,11 +1107,14 @@ const x = toX(m.power);
       document.querySelectorAll(".tab-btn").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tab);
       });
-      ["members", "charts", "manage"].forEach(id => {
+      ["members", "comparison", "charts", "manage"].forEach(id => {
         document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tab);
       });
       if (tab === "charts") {
         setTimeout(renderCharts, 30);
+      }
+      if (tab === "comparison") {
+        renderComparison();
       }
     }
 
@@ -1152,10 +1197,11 @@ const x = toX(m.power);
     function copyNotice() {
       const enriched = getEnrichedMembers();
       const top3 = [...enriched].sort((a, b) => b.eff - a.eff).slice(0, 3);
-      const text = `[나랑놀자 길드 토벌전 효율 브리핑]\n` +
+      const text = `[나랑놀자 길드 토벌전 덱투력 효율 브리핑]\n` +
         `• 길드 총투력: ${enriched.reduce((s, m) => s + m.power, 0).toFixed(2)}G\n` +
+        `• 추정 덱투력 합계: ${enriched.reduce((s, m) => s + m.deckPower, 0).toFixed(2)}G\n` +
         `• 토벌전 누적: ${formatRaid(enriched.reduce((s, m) => s + m.raid, 0))}\n` +
-        `• 총투력 대비 효율 TOP3: ` +
+        `• 덱투력 대비 효율 TOP3: ` +
         top3.map((m, i) => `${i + 1}위 ${m.name}(${m.eff.toFixed(1)}배)`).join(", ") +
         `\n모두 수고하셨습니다!`;
       navigator.clipboard?.writeText(text);
@@ -1164,16 +1210,16 @@ const x = toX(m.power);
 
     function exportCSV() {
       const enriched = getEnrichedMembers();
-const header = ["총투력순위", "토벌순위", "닉네임", "구분", "총투력(G)", "토벌피해량(G)", "총투력 효율배수", "등급"];
+const header = ["총투력순위", "토벌순위", "닉네임", "구분", "총투력(G)", "추정비율(%)", "추정덱투력(G)", "토벌피해량(G)", "덱투력효율(배)", "직전피해량(G)", "피해량증감(G)", "등급"];
       const rows = enriched.map(m => [
-m.pRank, m.rRank, m.name, m.tag || m.role, m.power.toFixed(2), m.raid, m.eff.toFixed(2), m.grade
+m.pRank, m.rRank, m.name, m.tag || m.role, m.power.toFixed(2), m.ratio.toFixed(3), m.deckPower.toFixed(2), m.raid, m.eff.toFixed(2), m.previous ? m.previous.raid : "", m.previous ? m.raidDiff : "", m.grade
       ]);
       const csv = "\uFEFF" + [header, ...rows].map(r => r.join(",")).join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "나랑놀자_길드_총투력_효율.csv";
+      a.download = "나랑놀자_길드_덱투력_효율.csv";
       a.click();
       URL.revokeObjectURL(url);
       showToast("CSV 파일이 다운로드되었습니다.");
@@ -1189,6 +1235,7 @@ m.pRank, m.rRank, m.name, m.tag || m.role, m.power.toFixed(2), m.raid, m.eff.toF
     function refreshAll() {
       renderKPIs();
       renderMembers();
+      renderComparison();
     }
 
     loadData();
