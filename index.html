@@ -1051,7 +1051,7 @@
       const enriched = getEnrichedMembers();
       const totalDeckPower = enriched.reduce((s, m) => s + m.deckPower, 0);
       const totalRaid = enriched.reduce((s, m) => s + m.raid, 0);
-      const avgEff = totalPower > 0 ? totalRaid / totalPower : 0;
+      const avgEff = totalDeckPower > 0 ? totalRaid / totalDeckPower : 0;
 
       // Bar lists
       const sortedDesc = [...enriched].sort((a, b) => b.eff - a.eff);
@@ -1073,8 +1073,8 @@
       document.getElementById("lowEffBars").innerHTML = sortedAsc.slice(0, 6).map((m, i) => `
         <div class="bar-item">
           <div class="bar-item-head">
-            <span><strong>${i + 1}. ${m.name}</strong> ${m.tag ? `(${m.tag})` : ""} (추정 덱투력 ${m.deckPower.toFixed(2)}G)</span>
-            <span style="color:var(--coral);font-weight:700">${m.eff.toFixed(1)}배 · 추정 덱투력 ${m.deckPower.toFixed(2)}G (${formatRaid(m.raid)})</span>
+            <span><strong>${i + 1}. ${m.name}</strong> ${m.tag ? `(${m.tag})` : ""} (덱투력 ${m.deckPower.toFixed(2)}G)</span>
+            <span style="color:var(--coral);font-weight:700">${m.eff.toFixed(1)}배 · 덱투력 ${m.deckPower.toFixed(2)}G (${formatRaid(m.raid)})</span>
           </div>
           <div class="bar-track">
             <div class="bar-fill" style="width:${(m.eff / maxEff) * 100}%;background:var(--coral)"></div>
@@ -1309,7 +1309,7 @@ const x = toX(m.deckPower);
       const top3 = [...enriched].sort((a, b) => b.eff - a.eff).slice(0, 3);
       const text = `[나랑놀자 길드전 덱투력 효율 브리핑]\n` +
         `• 길드 총투력: ${enriched.reduce((s, m) => s + m.power, 0).toFixed(2)}G\n` +
-        `• 추정 덱투력 합계: ${enriched.reduce((s, m) => s + m.deckPower, 0).toFixed(2)}G\n` +
+        `• 덱투력 합계: ${enriched.reduce((s, m) => s + m.deckPower, 0).toFixed(2)}G\n` +
         `• 토벌전 누적: ${formatRaid(enriched.reduce((s, m) => s + m.raid, 0))}\n` +
         `• 덱투력 대비 효율 TOP3: ` +
         top3.map((m, i) => `${i + 1}위 ${m.name}(${m.eff.toFixed(1)}배)`).join(", ") +
